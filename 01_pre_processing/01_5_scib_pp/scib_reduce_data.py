@@ -23,7 +23,7 @@ Usage:
 
 import os
 import matplotlib
-matplotlib.use("Agg")  # headless backend: figures are only written to disk via save=, never shown/blocking
+matplotlib.use("Agg")  
 import numpy as np
 import pandas as pd
 
@@ -61,7 +61,7 @@ PHASE_DIR = os.path.dirname(SCRIPT_DIR)  # 01_pre_processing/
 FIG_DIR = os.path.join(PHASE_DIR, "figures", "01_5_scib_reduce_data")
 os.makedirs(FIG_DIR, exist_ok=True)
 sc.settings.figdir = FIG_DIR
-sc.settings.set_figure_params(dpi=300, facecolor="white")
+sc.settings.set_figure_params(dpi=300, dpi_save=300, frameon=False, facecolor="white")  # dpi_save: file resolution (default 150); frameon=False: UMAPs without box and axis labels
 
 adata = sc.read_h5ad(IN_PATH)
 print(f"Loaded {adata.n_obs} cells x {adata.n_vars} genes")
@@ -93,7 +93,7 @@ print(f"Wrote {len(hvg_genes)} HVGs to {HVG_CSV_PATH}")
 
 # Diagnostic figures
 sc.pl.pca_variance_ratio(adata, n_pcs=50, log=True, save="_elbow.png")
-sc.pl.pca(adata, color="cell_type", save="_cell_type.png")
+sc.pl.pca(adata, color="cell_type", frameon=True, save="_cell_type.png")
 sc.pl.umap(adata, color="cell_type", save="_cell_type.png") 
 
 adata.write_h5ad(OUT_PATH, compression="gzip")

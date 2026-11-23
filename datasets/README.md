@@ -83,7 +83,7 @@ The R methods also write a `02_integration/<run_id>.rds` intermediate, deleted o
 | `03_tum/input/<cohort>/` | 03_1, `counts.mtx` + `genes.tsv` + `barcodes.tsv` + `annotations.tsv` |
 | `03_tum/work/<cohort>/` | 03_1, inferCNV's working directory - **deleted on success**, 1-3 GB while it exists |
 | `03_tum/summary/<cohort>_cnv.csv` | 03_1, one row per cell: group, subcluster, `cnv_score`, `cnv_corr`, `chr1`..`chr22` |
-| `03_tum/sensitivity/` | 03_1, the resolution and reference sensitivity runs |
+| `03_tum/sensitivity/` | 03_1, the resolution and reference sensitivity runs; 03_8, the top-N runs (`top_n/topN/`) |
 | **`03_tum/cnv_status.csv`** | 03_1, the call - one row per cell of `shiao.h5ad` |
 | **`03_tum/cell_annotation.csv`** | 03_1, the CellTypist re-run - the table 03_2 joins |
 | `03_tum/shiao_tum_raw.h5ad`, `_norm`, `_norm_cc` | 03_2, subset, scran, cell cycle |

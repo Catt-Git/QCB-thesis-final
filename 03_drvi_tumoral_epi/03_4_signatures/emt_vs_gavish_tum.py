@@ -173,6 +173,7 @@ def main():
     sns.heatmap(labelled, cmap="rocket_r", vmin=0, vmax=float(np.nanmax(off.values)),
                 annot=C.annotate_cells(n, n), fmt=".2f", annot_kws={"size": 7}, square=True,
                 cbar_kws={"label": "Jaccard index", "shrink": 0.6, "pad": 0.02}, ax=ax)
+    ax.grid(False)
 
     # Block edges; the lab / Gavish boundary is drawn heavier.
     lab_edges = SC.EMT.block_edges(lab_order)
@@ -194,6 +195,7 @@ def main():
                 annot=cell, fmt="", annot_kws={"size": 7.5}, square=False, linewidths=0.8,
                 linecolor="white",
                 cbar_kws={"label": "Jaccard index", "shrink": 0.75, "pad": 0.02}, ax=axz)
+    axz.grid(False)
     axz.set_yticks(np.arange(len(lab_order)) + 0.5)
     axz.set_yticklabels([f"{a} ({len(sets[a])})" for a in lab_order], rotation=0, fontsize=8)
     axz.set_xticks(np.arange(len(gav_order)) + 0.5)

@@ -55,7 +55,8 @@ Being aneuploid rules out an actual fibroblast in the object, not ambient RNA.
 
 For `scie` the region is defined once per stemness readout, and the stability of the cell set
 across definitions is itself a result (`quadrant_stability`, Jaccard); a consensus cell is called
-by a majority of definitions, at least 2. The EMT target is the hybrid/partial-EMT list alone
+by at least half of the definitions and never fewer than 2 (`consensus_vote`: 3 of 6 on
+`scie`). The EMT target is the hybrid/partial-EMT list alone
 (`EMT_B_HYBRID` ≥ q0.75). The co-expression corner (`EMT_B_EPITHELIAL` and `EMT_B_MESENCHYMAL`
 both ≥ q0.75) is drawn beside it and compared with it (`quadrant_stability_emt`), but does not
 vote: the two share few cells (Jaccard 0.08).
@@ -88,8 +89,8 @@ On `gavish` (no target region) only `confounders`, `signature_scores`,
 Figures in `../figures/03_6_cell_first/`: `dim_signature_heatmap_*` (every collection), the
 target plane with its cutoffs (`stemness_immunogenicity_plane_scie`, `emt_target_plane_emt`),
 `stemness_immunogenicity_plane_mean_scie` (the six scie planes in one panel: x the mean of
-the six stemness z-scores, red the cells called by at least 4 of 6 definitions, stricter than
-the consensus) and `quadrant_stability_scie`. In the heatmaps, one row per dimension: the direction is the sign of ρ,
+the six stemness z-scores, red the consensus target, the cells called by at least 3 of 6
+definitions) and `quadrant_stability_scie`. In the heatmaps, one row per dimension: the direction is the sign of ρ,
 written on the colorbar, and is what makes Route A joinable with Route B in 03_8. Vanished
 dimensions are pruned (`PRUNE_VANISHED` in `utils/signature_common.py`).
 

@@ -43,7 +43,7 @@ MAX_CONCURRENT=5
 MEM_STD="${METRICS_MEM:-96G}"
 MEM_KNN="${METRICS_MEM_KNN:-300G}"
 
-# node02 kills jobs at launch (2026-07-30); clear METRICS_EXCLUDE once fixed.
+# node02 killed jobs at launch on the cluster used here; set METRICS_EXCLUDE= to use it.
 EXCLUDE_NODES="${METRICS_EXCLUDE-node02}"
 
 # Leiden flavor for NMI/ARI; must be the same for every method.

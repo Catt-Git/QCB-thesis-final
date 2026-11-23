@@ -55,7 +55,7 @@ def parse_args():
     p.add_argument("--threshold", type=float, default=VANISHED_THRESHOLD,
                    help=f"max |z| below which a dimension is vanished [default: {VANISHED_THRESHOLD}]")
     p.add_argument("--seed", type=int, default=SEED)
-    p.add_argument("--dpi", type=int, default=150)
+    p.add_argument("--dpi", type=int, default=300)
     p.add_argument("--knn-sample", type=int, default=20000,
                    help="cells sampled for the kNN-preservation check (0 to skip)")
     p.add_argument("--recompute-umap", action="store_true",

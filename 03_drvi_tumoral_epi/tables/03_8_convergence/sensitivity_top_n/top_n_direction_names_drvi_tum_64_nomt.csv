@@ -1,0 +1,35 @@
+direction,programs_top200,families_top200,programs_top250,families_top250,programs_top300,families_top300,programs_top500,families_top500,status
+DR 1+,"LIM_STEM, MP12_EMT_1","emt, stemness","LIM_STEM, MP12_EMT_1","emt, stemness","LIM_STEM, MP12_EMT_1","emt, stemness","LIM_STEM, MP12_EMT_1","emt, stemness",stable
+DR 1-,,,ESC_ASSOU,stemness,,,ESC_ASSOU,stemness,gained
+DR 2+,"ESC_WONG, MP1_CELL_CYCLE_G2_M","cell_cycle, stemness","ESC_ASSOU, MP1_CELL_CYCLE_G2_M","cell_cycle, stemness","ESC_ASSOU, MP1_CELL_CYCLE_G2_M","cell_cycle, stemness","ESC_ASSOU, MP1_CELL_CYCLE_G2_M","cell_cycle, stemness",stable
+DR 2-,,,MP23_SECRETED_2,secreted,,,,,gained
+DR 3+,MP21_RESPIRATION,metabolic,MP21_RESPIRATION,metabolic,,,,,lost at some N
+DR 3-,MP22_SECRETED_1,secreted,MP22_SECRETED_1,secreted,MP22_SECRETED_1,secreted,MP22_SECRETED_1,secreted,stable
+DR 4-,,,,,ESC_ASSOU,stemness,ESC_ASSOU,stemness,gained
+DR 5+,"ESC_WONG, MP2_CELL_CYCLE_G1_S","cell_cycle, stemness","ESC_WONG, MP1_CELL_CYCLE_G2_M","cell_cycle, stemness","ESC_WONG, MP1_CELL_CYCLE_G2_M","cell_cycle, stemness","ESC_ASSOU, MP1_CELL_CYCLE_G2_M","cell_cycle, stemness",stable
+DR 6+,ESC_ASSOU,stemness,,,,,ESC_ASSOU,stemness,lost at some N
+DR 7-,MP5_STRESS,stress,MP5_STRESS,stress,MP5_STRESS,stress,MP5_STRESS,stress,stable
+DR 9+,MP8_PROTEASOMAL_DEGRADATION,proteostasis,,,,,,,lost at some N
+DR 11+,"LIM_STEM, MP13_EMT_2","emt, stemness","LIM_STEM, MP12_EMT_1","emt, stemness","LIM_STEM, MP12_EMT_1","emt, stemness","LIM_STEM, MP12_EMT_1","emt, stemness",stable
+DR 12-,MP6_HYPOXIA,stress,MP6_HYPOXIA,stress,MP6_HYPOXIA,stress,MP6_HYPOXIA,stress,stable
+DR 13+,FMASC,stemness,FMASC,stemness,FMASC,stemness,FMASC,stemness,stable
+DR 13-,MP14_EMT_3,emt,MP14_EMT_3,emt,MP14_EMT_3,emt,,,lost at some N
+DR 14+,"HALLMARK_IFNG, MP17_INTERFERON_MHC_II_1",immune,"HALLMARK_IFNG, MP17_INTERFERON_MHC_II_1",immune,"HALLMARK_IFNG, MP17_INTERFERON_MHC_II_1",immune,"HALLMARK_IFNG, MP17_INTERFERON_MHC_II_1",immune,stable
+DR 15-,"HALLMARK_IFNG, MP17_INTERFERON_MHC_II_1",immune,"HALLMARK_IFNG, MP17_INTERFERON_MHC_II_1",immune,"HALLMARK_IFNG, MP17_INTERFERON_MHC_II_1",immune,"HALLMARK_IFNG, MP17_INTERFERON_MHC_II_1",immune,stable
+DR 17-,MP23_SECRETED_2,secreted,MP23_SECRETED_2,secreted,MP23_SECRETED_2,secreted,MP23_SECRETED_2,secreted,stable
+DR 20-,"LIM_STEM, MP12_EMT_1","emt, stemness","LIM_STEM, MP12_EMT_1","emt, stemness","LIM_STEM, MP12_EMT_1","emt, stemness","LIM_STEM, MP12_EMT_1","emt, stemness",stable
+DR 21+,MP19_EPITHELIAL_SENESCENCE,senescence,MP19_EPITHELIAL_SENESCENCE,senescence,MP19_EPITHELIAL_SENESCENCE,senescence,MP19_EPITHELIAL_SENESCENCE,senescence,stable
+DR 23-,"KEGG_APM, MP23_SECRETED_2","immune, secreted","KEGG_APM, MP23_SECRETED_2","immune, secreted","KEGG_APM, MP23_SECRETED_2","immune, secreted",HALLMARK_IFNG,immune,family changes
+DR 24+,MP13_EMT_2,emt,MP13_EMT_2,emt,MP13_EMT_2,emt,MP13_EMT_2,emt,stable
+DR 25+,MP8_PROTEASOMAL_DEGRADATION,proteostasis,MP8_PROTEASOMAL_DEGRADATION,proteostasis,MP10_PROTEIN_MATURATION,proteostasis,,,lost at some N
+DR 26-,MP19_EPITHELIAL_SENESCENCE,senescence,,,MP19_EPITHELIAL_SENESCENCE,senescence,,,lost at some N
+DR 27+,MP7_STRESS_IN_VITRO,stress,MP7_STRESS_IN_VITRO,stress,MP7_STRESS_IN_VITRO,stress,MP7_STRESS_IN_VITRO,stress,stable
+DR 28+,MP13_EMT_2,emt,MP13_EMT_2,emt,MP13_EMT_2,emt,MP14_EMT_3,emt,stable
+DR 29+,HALLMARK_IFNA,immune,HALLMARK_IFNA,immune,HALLMARK_IFNA,immune,HALLMARK_IFNA,immune,stable
+DR 31+,"HALLMARK_IFNA, MP17_INTERFERON_MHC_II_1",immune,"HALLMARK_IFNG, MP17_INTERFERON_MHC_II_1",immune,"HALLMARK_IFNG, MP17_INTERFERON_MHC_II_1",immune,"HALLMARK_IFNG, MP17_INTERFERON_MHC_II_1",immune,stable
+DR 32+,MP19_EPITHELIAL_SENESCENCE,senescence,MP19_EPITHELIAL_SENESCENCE,senescence,MP19_EPITHELIAL_SENESCENCE,senescence,MP19_EPITHELIAL_SENESCENCE,senescence,stable
+DR 35+,MP23_SECRETED_2,secreted,MP23_SECRETED_2,secreted,MP23_SECRETED_2,secreted,MP23_SECRETED_2,secreted,stable
+DR 36-,HALLMARK_IFNG,immune,HALLMARK_IFNG,immune,HALLMARK_IFNG,immune,HALLMARK_IFNG,immune,stable
+DR 38-,MP5_STRESS,stress,MP5_STRESS,stress,MP5_STRESS,stress,MP5_STRESS,stress,stable
+DR 43+,MP39_METAL_RESPONSE,detoxification,MP39_METAL_RESPONSE,detoxification,MP39_METAL_RESPONSE,detoxification,,,lost at some N
+DR 46-,MP23_SECRETED_2,secreted,MP23_SECRETED_2,secreted,,,MP23_SECRETED_2,secreted,lost at some N

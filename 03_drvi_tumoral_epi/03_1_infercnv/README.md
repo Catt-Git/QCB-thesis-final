@@ -48,6 +48,7 @@ the inputs (otherwise the prepare stage keeps the existing ones). Logs go to `lo
 | 1-2 | `infercnv_all.sh` | Driver: step 1, then step 2 on every prepared cohort | both |
 | 3 | `call_malignant.ipynb` | The call: per-subcluster verdict, cohort gate → `cnv_status.csv` | `benchmark-py-r` |
 | 4 | `recelltypist_nonmalignant.py` | CellTypist re-run without the malignant cells → `cell_annotation.csv` | `benchmark-py-r` |
+| 3b | `plot_malignant_per_patient.py` | `malignant_per_patient.png` from the call tables (run by the notebook, or alone) | `benchmark-py-r` |
 | S1 | `sensitivity_resolution.sh` + `.py` | Same call at 4 leiden resolutions on 4 cohorts | both |
 | - | `utils/sensitivity_reference.sh` + `.py` + `.R` | Same call with 4 reference configurations on 2 cohorts (not in the thesis) | both |
 
@@ -117,7 +118,7 @@ touched.
 
 The call is metadata, so it is written as per-cell tables, not as a new `.h5ad`; 03_2 joins it onto
 the object it builds. The repo keeps the figures (`../figures/03_1_infercnv/`, one heatmap per
-cohort plus `malignant_per_patient.png` from the notebook) and the tables (`../tables/03_1_infercnv/`).
+cohort plus `malignant_per_patient.png`) and the tables (`../tables/03_1_infercnv/`).
 
 ## Expected output
 
@@ -134,6 +135,23 @@ non-epithelial and 1,755 the reverse.
 
 `recelltypist_nonmalignant.py --low-memory` runs the same annotation in blocks of 50,000 cells
 (peak 6.7 GB instead of >30 GB), and produced the table above.
+
+## The per-patient figure
+
+`plot_malignant_per_patient.py` draws `../figures/03_1_infercnv/malignant_per_patient.png` from
+`../tables/03_1_infercnv/per_cohort_call.csv` and `cohort_gate.csv`; `call_malignant.ipynb` calls
+it after writing the table, and it can be run alone (no `DATA_DIR`, nothing recomputed):
+
+```bash
+conda activate benchmark-py-r
+python3 plot_malignant_per_patient.py
+```
+
+Top: status shares of each patient's epithelium (100%); bottom: malignant cells on a log scale
+with the 100-cell line. Patients are ordered by outcome, then by malignant cells: kept (≥ 100
+malignant cells, `kept_03_2`) 20 patients and 41,943 cells; excluded (gate passed, < 100
+malignant) 6 (Patient02, 03, 05, 12, 30, 66; Patient02 and 12 have none); no detectable tumor
+(gate failed) 7; not run (Patient06, 14 epithelial cells) 1.
 
 ## Notes
 

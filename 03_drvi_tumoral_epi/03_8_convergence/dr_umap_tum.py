@@ -75,7 +75,7 @@ def parse_args():
     p.add_argument("--score", choices=("z", "raw"), default="z",
                    help="the left panel: within-cohort z (default, what Route A correlates) "
                         "or the raw score_genes value")
-    p.add_argument("--dpi", type=int, default=200,
+    p.add_argument("--dpi", type=int, default=300,
                    help="200 by default and not the phase's 300: these are 41,943-point "
                         "scatters and there are 32 of them")
     return p.parse_args()
@@ -165,10 +165,10 @@ def panel(ax, umap: np.ndarray, v: np.ndarray, ramp: str, label: str, tick_sign:
                    vmin=0.0, vmax=top_limit(v), s=POINT_SIZE, lw=0, rasterized=True)
     ax.set_xticks([])
     ax.set_yticks([])
+    ax.grid(False)
+    # No frame or axis names, as the other UMAPs of the thesis
     for sp in ax.spines.values():
-        sp.set_color("0.85")
-    ax.set_xlabel("UMAP 1", fontsize=8, color="0.35")
-    ax.set_ylabel("UMAP 2", fontsize=8, color="0.35")
+        sp.set_visible(False)
     cb = ax.figure.colorbar(s, ax=ax, fraction=0.046, pad=0.02, extend="max")
     cb.set_label(label, fontsize=8)
     cb.ax.tick_params(labelsize=7)

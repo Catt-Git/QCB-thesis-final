@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""03_8, the reading step: how many latent dimensions actually get a name.
+"""03_8, the reading step: which latent directions get a name.
 
-Reads the three convergence tables together: of the live dimensions (vanished ones pruned),
-how many get a name? A name is a convergent row (both routes, same signature family) at
+Reads the three convergence tables together: of the live dimension-directions (vanished ones
+pruned), which get a name? A name is a convergent row (both routes, same signature family) at
 Route A rho >= 0.30 (checked against route_a_null_tum.py's per-direction null) and
-Route B FDR < 0.05: a yes or a no, with the rho reported rather than graded. Each dimension's
-own correlation with depth, cycle and mito is added, to flag depth axes (DR n is not latent
-column n: DRVI titles dimensions by reconstruction_effect).
+Route B FDR < 0.05: a yes or a no, with the rho reported rather than graded. Each direction is
+named on its own (DR k+ and DR k- separately). No covariate is read on the dimensions or the
+directions and no name is dropped because its dimension follows depth; the
+signature-level checks against depth and cycle are 03_6's confounders tables (DR n is not
+latent column n: DRVI titles dimensions by reconstruction_effect).
 
-Figures: programs_named, one bar per program with its max rho plus, in orange, the directions
+Tables: dr_naming (one row per dimension), program_dimensions (one row per program, its
+directions; read by dr_umap_tum.py, leiden_states_tum.py and 03_9), states_vs_names.
+Figures: programs_named, one bar per program with its max rho plus, in COL_STATE, the directions
 leiden_smi_tum.py ties to a DRVI-Leiden cluster (STATE_PICKS; --no-states leaves them out);
-programs_named_no_rho, the same without rho; dr_names, the same calls read per DR: one row per
-dimension, its + and - side, and the name each side gets. A name and a cluster match answer
-different questions.
+programs_named_no_rho, the same without rho; dr_names (Figure 14B), the same calls read per DR:
+one row per dimension, its + and - side, and the name each side gets (red DR k+, blue DR k-,
+light tile and triangle for a direction tied to a cluster only). A name and a cluster match
+answer different questions.
 
 Usage:
     export DATA_DIR=<data root>
@@ -31,11 +36,11 @@ from types import SimpleNamespace
 import anndata as ad
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.colors
 import matplotlib.pyplot as plt
 import matplotlib.ticker
 import numpy as np
 import pandas as pd
-from scipy.stats import spearmanr
 
 UTILS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "utils")
 sys.path.insert(0, UTILS_DIR)
@@ -47,15 +52,11 @@ COLLECTIONS = ("scie", "emt", "gavish_tnbc")
 # The naming bar, the phase-wide Route A bar.
 NAMING_RHO_MIN = C.ROUTE_A_RHO_MIN
 
-# A dimension whose own coordinate tracks depth this hard is a depth axis.
-DIM_DEPTH_FLAG = 0.30
-
-# Slot 1 of the categorical palette: one category, a named direction.
-COL_BAR = "#2a78d6"
-# Slot 2, for the second category of the overlay figure: a direction tied to a DRVI state.
-COL_STATE = "#eb6834"
-# Slot 4 (green), as "sequencing depth" in leiden_states_tum.py.
-COL_DEPTH = "#1baf7a"
+# Bar colours of programs_named. No purple (program score on the UMAPs) and no grey (unnamed).
+COL_BAR = "#2f7d4f"
+COL_STATE = "#35b5a6"
+SIDE_FULL = {"+": "#e5352a", "-": "#1f6fd0"}
+SIDE_LIGHT = {"+": "#f59b86", "-": "#8fc0ef"}
 
 # Cluster -> direction pairs: the SMI matches at Leiden 1.5, SMI >= 0.7 (all one to one).
 # Overlaid here, characterised by 03_8b; re-curate after a re-run of 03_3.
@@ -111,26 +112,23 @@ def read_convergence() -> pd.DataFrame:
     return d
 
 
-def named_rows(conv: pd.DataFrame, rho_log_umi: pd.Series) -> pd.DataFrame:
-    """The rows that clear the naming bar, flagged when their dimension is a depth axis."""
-    hits = conv[(conv["A_rho"] >= NAMING_RHO_MIN)
+def named_rows(conv: pd.DataFrame) -> pd.DataFrame:
+    """The rows that clear the naming bar."""
+    return conv[(conv["A_rho"] >= NAMING_RHO_MIN)
                 & conv["B_significant"] & conv["same_family"]].copy()
-    hits["axis_is_depth"] = hits["dim_n"].map(rho_log_umi).abs() >= DIM_DEPTH_FLAG
-    return hits
 
 
-def dimension_covariates(embed) -> pd.DataFrame:
-    """Per dimension: depth, cycle and mito correlation (03_6 does it for the scores), plus DRVI's ranking."""
+def ink_on(colour: str) -> str:
+    """White or dark text, whichever has the higher WCAG contrast on `colour`."""
+    rgb = np.array(matplotlib.colors.to_rgb(colour))
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    lum = float(lin @ np.array([0.2126, 0.7152, 0.0722]))
+    return "white" if 1.05 / (lum + 0.05) >= (lum + 0.05) / 0.07 else "0.10"
+
+
+def dimension_ranking(embed) -> pd.DataFrame:
+    """Per dimension: DRVI's ranking (order, latent column, share of the reconstruction effect)."""
     X = np.asarray(embed.X)
-    obs = embed.obs
-    log_umi = np.log10(obs["total_counts"].to_numpy(float) + 1)
-    covs = {
-        "rho_log_umi": log_umi,
-        "rho_n_genes": obs["n_genes_by_counts"].to_numpy(float),
-        "rho_S_score": obs["S_score"].to_numpy(float),
-        "rho_G2M_score": obs["G2M_score"].to_numpy(float),
-        "rho_pct_mt": obs["pct_counts_mt"].to_numpy(float),
-    }
     v = embed.var
     rows = []
     for i in range(X.shape[1]):
@@ -141,7 +139,6 @@ def dimension_covariates(embed) -> pd.DataFrame:
              "vanished": bool(v["vanished"].iloc[i]),
              "vanished_positive_direction": bool(v["vanished_positive_direction"].iloc[i]),
              "vanished_negative_direction": bool(v["vanished_negative_direction"].iloc[i])}
-        r.update({k: float(spearmanr(X[:, i], y).statistic) for k, y in covs.items()})
         rows.append(r)
     d = pd.DataFrame(rows)
     d["latent_variance_share"] = d["reconstruction_effect"] / d["reconstruction_effect"].sum()
@@ -163,16 +160,15 @@ def main():
 
     conv = read_convergence()
     adata = ad.read_h5ad(C.EMBED_H5AD)
-    cov = dimension_covariates(adata)
+    cov = dimension_ranking(adata)
 
     dims = sorted(conv["dim_n"].unique())
     print(f"\n{len(dims)} dimensions x 2 directions = {2 * len(dims)} rows, "
           f"x {conv['collection'].nunique()} collections = {len(conv)} verdicts")
 
     # Verdict at this bar, rebuilt from the columns convergence_tum.py uses.
-    hits = named_rows(conv, cov["rho_log_umi"])
-    for c in ("rho_log_umi", "rho_S_score", "rho_G2M_score", "rho_pct_mt",
-              "latent_variance_share", "drvi_order", "latent_column"):
+    hits = named_rows(conv)
+    for c in ("latent_variance_share", "drvi_order", "latent_column"):
         hits[c] = hits["dim_n"].map(cov[c])
 
     C.banner("the bar")
@@ -183,15 +179,10 @@ def main():
           f"{hits['dim_n'].nunique():2d} dimensions")
 
     named = hits.copy()
-    clean = named[~named.axis_is_depth]
     print(f"\nnamed:                          {named['dim_n'].nunique()} dimensions, "
-          f"{named['dim_direction'].nunique()} directions")
-    print(f"  of which the axis is depth:   "
-          f"{named[named.axis_is_depth]['dim_n'].nunique()} "
-          f"({', '.join(sorted(named[named.axis_is_depth]['dimension'].unique(), key=dim_n))})")
-    print(f"named and not a depth axis:     {clean['dim_n'].nunique()} dimensions, "
-          f"{clean['B_best_signature'].nunique()} distinct programs")
-    two = clean.groupby("dim_direction")["collection"].nunique()
+          f"{named['dim_direction'].nunique()} directions, "
+          f"{named['B_best_signature'].nunique()} distinct programs")
+    two = named.groupby("dim_direction")["collection"].nunique()
     print(f"  named by two collections:     {(two > 1).sum()} directions "
           f"({', '.join(sorted(two[two > 1].index, key=lambda s: dim_n(s)))})")
 
@@ -202,9 +193,7 @@ def main():
         best = sub.iloc[0] if len(sub) else None
         strong = sub
         c = cov.loc[n]
-        if len(strong) and abs(c["rho_log_umi"]) >= DIM_DEPTH_FLAG:
-            call = "depth_axis"
-        elif len(strong):
+        if len(strong):
             call = "named"
         else:
             call = "unnamed"
@@ -224,9 +213,6 @@ def main():
             "other_programs": ", ".join(
                 f"{r.dim_direction} {r.B_best_signature} (rho {r.A_rho:.2f})"
                 for r in sub.iloc[1:].itertuples()),
-            "confounder_flags": best["confounder_flags"] if best is not None else "",
-            "rho_log_umi": c["rho_log_umi"], "rho_S_score": c["rho_S_score"],
-            "rho_G2M_score": c["rho_G2M_score"], "rho_pct_mt": c["rho_pct_mt"],
         }
         )
     per_dim = pd.DataFrame(rows).set_index("dimension")
@@ -234,11 +220,11 @@ def main():
 
     C.banner("per dimension, DRVI order")
     show = ["drvi_order", "latent_variance_share", "call", "direction", "program",
-            "A_rho", "named_by", "rho_log_umi"]
+            "A_rho", "named_by"]
     print(per_dim.sort_values("drvi_order")[show].to_string(float_format="%.3f"))
 
     # program table
-    prog = (clean.groupby("B_best_signature")
+    prog = (named.groupby("B_best_signature")
             .agg(n_directions=("dim_direction", "nunique"),
                  max_rho=("A_rho", "max"), min_fdr=("B_fdr", "min"),
                  dimensions=("dim_direction",
@@ -247,18 +233,18 @@ def main():
             .sort_values(["n_directions", "max_rho"], ascending=False))
     prog.index.name = "program"
     C.write_table(prog, "program_dimensions", CONSENSUS)
-    C.banner(f"{len(prog)} programs on {clean['dim_n'].nunique()} dimensions")
+    C.banner(f"{len(prog)} programs on {named['dim_n'].nunique()} dimensions")
     print(prog.to_string(float_format="%.3g"))
 
     # figure
     # programs_named and programs_named_no_rho: the same bars (with the SMI clusters), with and
     # without max rho; dr_names: the same calls read per direction.
-    n_named = clean["dim_n"].nunique()
+    n_named = named["dim_n"].nunique()
     res = args.states_resolution
     selection = None if args.all_states else STATE_PICKS
     smi = None if args.no_states else read_smi(res, selection)
     if smi is not None:
-        smi, prog_of = states_vs_names(smi, clean, named, res, selection is not None)
+        smi, prog_of = states_vs_names(smi, named, res, selection is not None)
     for show_rho in (True, False):
         if smi is not None:
             plot_states_overlay(prog, smi, prog_of, n_named, len(dims), res,
@@ -268,23 +254,23 @@ def main():
     plot_dr_names(named, adata, dims, smi, res)
 
 
-def states_vs_names(smi: pd.DataFrame, clean: pd.DataFrame, named: pd.DataFrame,
+def states_vs_names(smi: pd.DataFrame, named: pd.DataFrame,
                     res: float, selected: bool):
     """What this step says about each SMI-matched direction; writes states_vs_names."""
-    prog_of = clean.groupby("dim_direction")["B_best_signature"].agg(lambda s: sorted(set(s)))
-    depth_dirs = set(named.loc[named["axis_is_depth"], "dim_direction"])
+    prog_of = named.groupby("dim_direction")["B_best_signature"].agg(lambda s: sorted(set(s)))
 
     def status(d: str) -> str:
         if d in prog_of.index:
             return "named: " + ", ".join(n.replace("_", " ") for n in prog_of[d])
-        return "named, depth axis" if d in depth_dirs else "unnamed"
+        return "unnamed"
 
     smi = smi.copy()
     smi["status"] = smi["direction"].map(status)
     smi = smi.sort_values(["cluster", "smi"], ascending=[True, False])
     tbl = smi.rename(columns={"direction": "dim_direction"})
     tbl["resolution"] = res
-    C.write_table(tbl, "states_vs_names" + ("" if selected else "_all"), CONSENSUS, index=False)
+    C.write_table(tbl, "states_vs_names" + ("" if selected else "_all"), CONSENSUS,
+                  index=False)
 
     state_dirs = set(smi["direction"])
     C.banner(f"DRVI-Leiden cluster matches (resolution {res:g}) against the names")
@@ -313,6 +299,7 @@ def plot_program_bars(prog: pd.DataFrame, n_dims_named: int, n_dims: int,
     ax.set_xlim(0, float(p["n_directions"].max()) + 2.6)
     ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
     ax.grid(axis="x", color="0.88", lw=0.6)
+    ax.grid(axis="y", visible=False)
     ax.set_axisbelow(True)
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
@@ -323,7 +310,8 @@ def plot_program_bars(prog: pd.DataFrame, n_dims_named: int, n_dims: int,
             "Route B FDR < 0.05, same family)",
             transform=ax.transAxes, fontsize=8.5, color="0.35", va="bottom")
     fig.tight_layout()
-    C.savefig("programs_named" + ("" if show_rho else "_no_rho"), STEP, CONSENSUS, fig=fig)
+    C.savefig("programs_named" + ("" if show_rho else "_no_rho"), STEP, CONSENSUS,
+              fig=fig)
     plt.close(fig)
 
 
@@ -402,6 +390,7 @@ def plot_states_overlay(prog: pd.DataFrame, smi: pd.DataFrame, prog_of: pd.Serie
     ax.set_xlim(0, xmax)
     ax.xaxis.set_major_locator(matplotlib.ticker.MaxNLocator(integer=True))
     ax.grid(axis="x", color="0.88", lw=0.6)
+    ax.grid(axis="y", visible=False)
     ax.set_axisbelow(True)
     for s_ in ("top", "right", "left"):
         ax.spines[s_].set_visible(False)
@@ -410,8 +399,8 @@ def plot_states_overlay(prog: pd.DataFrame, smi: pd.DataFrame, prog_of: pd.Serie
     ax.legend(loc="lower right", fontsize=7.5, frameon=False)
     ax.set_title("Convergence: programs named, with the DRVI states",
                  fontsize=12, loc="left", pad=24)
-    ax.text(0, 1.004, f"blue = named ({n_dims_named} of {n_dims} dimensions); orange = the "
-            f"direction of a DRVI-Leiden cluster (SMI), {n_shared} of {len(state_dirs)} named",
+    ax.text(0, 1.004, f"named: {n_dims_named} of {n_dims} dimensions; of the {len(state_dirs)} "
+            f"directions of a DRVI-Leiden cluster (SMI), {n_shared} are also named",
             transform=ax.transAxes, fontsize=8.2, color="0.35", va="bottom")
     fig.tight_layout()
     C.savefig("programs_named" + ("" if show_rho else "_no_rho")
@@ -420,19 +409,22 @@ def plot_states_overlay(prog: pd.DataFrame, smi: pd.DataFrame, prog_of: pd.Serie
 
 
 def plot_dr_names(named: pd.DataFrame, embed, dims: list[int], smi: pd.DataFrame | None,
-                  res: float) -> None:
+                  res: float):
     """One row per live dimension, its + and - side as two tiles: the name each side gets.
 
     With `smi` a direction matched to a DRVI-Leiden cluster carries its cluster too.
     """
     var = embed.var.set_index(embed.var["title"].astype(str))
     progs = named.groupby("dim_direction")["B_best_signature"].agg(lambda s: sorted(set(s)))
-    depth = set(named.loc[named["axis_is_depth"], "dim_direction"])
     cluster = ({} if smi is None else
                smi.groupby("direction")["cluster"].agg(lambda s: ", ".join(sorted(s, key=int))))
     vanished = {"+": "vanished_positive_direction", "-": "vanished_negative_direction"}
-    colour = {"named": COL_BAR, "depth": COL_DEPTH, "cluster": COL_STATE,
+    colour = {"named": COL_BAR, "cluster": COL_STATE,
               "unnamed": "#ececec", "vanished": "white"}
+    # The tile colour is the side (red DR k+, blue DR k-, as dr_umap and
+    # dr_top_genes); a cluster-only direction gets the light tint of its side and a triangle.
+    side_colour = {("named", "+"): SIDE_FULL["+"], ("named", "-"): SIDE_FULL["-"],
+                   ("cluster", "+"): SIDE_LIGHT["+"], ("cluster", "-"): SIDE_LIGHT["-"]}
 
     def call(d: str, side: str) -> tuple[str, str]:
         key = f"DR {d}{side}"
@@ -441,7 +433,7 @@ def plot_dr_names(named: pd.DataFrame, embed, dims: list[int], smi: pd.DataFrame
         cl = f"  [cluster {cluster[key]}]" if key in cluster else ""
         if key in progs.index:
             txt = " / ".join(n.replace("_", " ") for n in progs[key])
-            return ("depth" if key in depth else "named"), txt + cl
+            return "named", txt + cl
         if cl:
             return "cluster", cl.strip()[1:-1]
         return "unnamed", ""
@@ -453,10 +445,18 @@ def plot_dr_names(named: pd.DataFrame, embed, dims: list[int], smi: pd.DataFrame
         for j, side in enumerate(("+", "-")):
             kind, txt = call(d, side)
             counts[kind] += 1
-            ax.add_patch(plt.Rectangle((j, y - 0.42), 0.97, 0.84, color=colour[kind],
-                                       ec="0.85" if kind == "vanished" else colour[kind], lw=0.6))
-            ink = "white" if kind in ("named", "depth", "cluster") else "0.55"
-            ax.text(j + 0.02, y, txt, va="center", ha="left", fontsize=6.3, color=ink)
+            fill = side_colour.get((kind, side), colour[kind])
+            ax.add_patch(plt.Rectangle((j, y - 0.42), 0.97, 0.84, color=fill,
+                                       ec="0.85" if kind == "vanished" else fill, lw=0.6))
+            ink = ink_on(fill) if kind in ("named", "cluster") else "0.55"
+            # Larger, bold labels on the coloured tiles.
+            bold = kind in ("named", "cluster")
+            x_txt = j + 0.02
+            if kind == "cluster":
+                ax.plot(j + 0.025, y, marker="^", ms=5.5, color="0.10", ls="none")
+                x_txt = j + 0.045
+            ax.text(x_txt, y, txt, va="center", ha="left", fontsize=7.4 if bold else 6.3,
+                    color=ink, fontweight="bold" if bold else "normal")
     ax.set_xlim(0, 1.97)
     ax.set_ylim(-0.7, len(dims) - 0.3)
     ax.set_yticks(range(len(dims)), [f"DR {d}" for d in dims][::-1], fontsize=7)
@@ -466,19 +466,20 @@ def plot_dr_names(named: pd.DataFrame, embed, dims: list[int], smi: pd.DataFrame
         ax.spines[s_].set_visible(False)
     ax.tick_params(length=0)
     n_live = 2 * len(dims) - counts["vanished"]
-    labels = {"named": "named (both routes)",
-              "depth": "named, but the dimension is a depth axis",
-              "cluster": f"DRVI-Leiden cluster only (SMI, {res:g})" if smi is not None else "",
-              "unnamed": "no name"}
-    keys = [k for k in labels if labels[k]]
-    handles = [plt.Rectangle((0, 0), 1, 1, color=colour[k]) for k in keys]
-    ax.legend(handles, [labels[k] for k in keys],
-              loc="upper center", bbox_to_anchor=(0.5, -0.01), ncol=len(keys), fontsize=7.5,
-              frameon=False)
+    from matplotlib.lines import Line2D
+    handles = [plt.Rectangle((0, 0), 1, 1, color=SIDE_FULL["+"]),
+               plt.Rectangle((0, 0), 1, 1, color=SIDE_FULL["-"])]
+    texts = ["named, DR k+ (both routes)", "named, DR k\u2212 (both routes)"]
+    if smi is not None:
+        handles.append(Line2D([], [], marker="^", ms=6, color="0.10", ls="none"))
+        texts.append(f"DRVI-Leiden cluster only (SMI, {res:g}), light tile")
+    handles.append(plt.Rectangle((0, 0), 1, 1, color=colour["unnamed"]))
+    texts.append("no name")
+    ax.legend(handles, texts, loc="upper center", bbox_to_anchor=(0.5, -0.01),
+              ncol=len(handles), fontsize=7.5, frameon=False)
     # Title and subtitle in figure coordinates: the side labels sit on top of the axes.
     fig.text(0.01, 0.995, "Convergence: the name of each DR", fontsize=12, va="top")
-    sub = (f"{counts['named'] + counts['depth']} of {n_live} live directions "
-           f"named ({counts['depth']} on a depth axis)")
+    sub = (f"{counts['named']} of {n_live} live directions named")
     if smi is not None:
         sub += f", {counts['cluster']} more tied to a cluster only"
     fig.text(0.01, 0.975, sub, fontsize=8.5, color="0.35", va="top")

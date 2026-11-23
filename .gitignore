@@ -32,3 +32,8 @@ logs/
 
 # Trained DRVI models (temporary folder, ~1.3 GB of embeddings and weights)
 /drvi/
+
+# 03_8b (max(DR) groups): optional step, not used in the thesis
+/03_drvi_tumoral_epi/03_8b_argmax/
+/03_drvi_tumoral_epi/figures/03_8b_argmax/
+/03_drvi_tumoral_epi/tables/03_8b_argmax/

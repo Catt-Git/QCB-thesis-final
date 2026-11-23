@@ -7,14 +7,16 @@ accessor for the run drvi_tum_64_nomt. The signature registries are in sig_colle
 from __future__ import annotations
 
 import os
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
+import matplotlib as mpl
 import numpy as np
 import pandas as pd
 
 import cell_set as CS  # noqa: E402
+
+mpl.rcParams.update({"axes.grid": True, "grid.color": ".8", "axes.axisbelow": True})
 
 # The run
 
@@ -93,11 +95,6 @@ def scores_csv(coll) -> Path:
 def enrichment_tsv(coll, n_top: int) -> Path:
     """The full ORA output of 03_7, before any significance filter."""
     return TUM_DIR / f"factor_first_top{n_top}_{coll.name}_{RUN_ID}_pruned.tsv"
-
-
-def factor_processes_csv(top_n: int = 100) -> Path:
-    """03_3's per-direction naming (Enrichr and g:Profiler GO terms, decoupler TF), top_n genes."""
-    return TABLE_DIR / f"03_3_{RUN_ID}" / f"factor_processes_{RUN_ID}_top{top_n}.csv"
 
 
 def top_genes_tsv(n_top: int) -> Path:

@@ -41,7 +41,7 @@ be run on its own, e.g. `python3 01_4_cc_and_annotation/cell_cycle_score.py`, or
 | # | Folder | Script | What it does | Where |
 |---|--------|--------|--------------|-------|
 | 1 | `01_1_load_and_check` | `load_and_check.ipynb` | Sanity-check the concatenated object: raw-count `.X`/`counts`, unique gene symbols, metadata fields; `cohort × response/treatment/fraction`, NaN checks. No output file. | local (notebook) |
-| 2 | `01_2_qc_scrublet_filtering` | `qc_scrublet_filter.ipynb` | QC metrics (mt/ribo), per-biopsy Scrublet, cell filter (doublets, top-1% UMI, `pct_mt<10`, `n_genes>100`), keep genes in ≥3 cells. QC violins/scatters. | local (notebook) |
+| 2 | `01_2_qc_scrublet_filtering` | `qc_scrublet_filter.ipynb` | QC metrics (mt/ribo), per-biopsy Scrublet, cell filter (doublets, top-1% UMI, `pct_mt<10`, `n_genes>100`), keep genes in ≥3 cells. Bar plot of the cells flagged by each filter by CD45 sort, QC violins/scatters. | local (notebook) |
 | 3 | `01_3_normalization` | `scran_norm.py` | scran normalization via scib (`quickCluster → computeSumFactors → logNormCounts`); adds `size_factors`, clears `.raw`, casts `.X` to float32. | HPC (SLURM) or local |
 | 3 | `01_3_normalization` | `submit_scran_norm.slurm` | SLURM wrapper for the scran step alone. | HPC (SLURM) |
 | 4 | `01_4_cc_and_annotation` | `cell_cycle_score.py` | Tirosh/Regev cell-cycle scoring → `S_score`, `G2M_score`, `phase`. | local (terminal) |

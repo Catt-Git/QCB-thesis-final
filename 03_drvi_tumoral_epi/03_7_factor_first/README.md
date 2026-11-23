@@ -60,8 +60,6 @@ On `drvi_tum_64_nomt` (top 200, FDR < 0.05):
 | `gavish_tnbc` | 368 | 88 of 97 | 49 | 21 of 22 (not `MP4_CHROMATIN`) |
 
 Figures in `../figures/03_7_factor_first/`. The signed matrix uses Route A's row order; the sign is the direction carrying the enrichment.
-The generic naming of the directions (GO terms, TFs) is 03_3's `factor_processes_*` table,
-not repeated here.
 
 **How it fails:** enrichment says nothing about cells. A dimension can be enriched for a list
 while driven by a few cells, one patient or a stress response sharing the genes, and the top-gene

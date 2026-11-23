@@ -7,8 +7,8 @@
 #   3. convergence_tum.py --collection gavish  -> same, on the TNBC metaprograms (no target)
 #   4. route_a_null_tum.py                     -> route_a_null_* (the null of the rho bar)
 #   5. leiden_smi_tum.py                       -> SMI of the live directions vs the Leiden clusters
-#   6. dr_naming_tum.py                        -> dr_naming / program_dimensions (consensus), the
-#                                                 STATE_PICKS clusters overlaid in orange
+#   6. dr_naming_tum.py                        -> dr_naming / program_dimensions (consensus), one name
+#                                                 per direction, the STATE_PICKS clusters overlaid
 #   7. dr_umap_tum.py                          -> one UMAP per named bar
 #   8. leiden_states_tum.py --states-de        -> the STATE_PICKS clusters: DE, composition, ORA
 #   9. leiden_states_tum.py --states-dr        -> DR enrichment per cluster (reads 8)

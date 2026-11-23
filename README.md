@@ -16,8 +16,8 @@ Shiao et al., *Cancer Cell* 2024 (DOI 10.1016/j.ccell.2023.12.012), BioProject P
 GEO GSE246613. Each TNBC patient was biopsied three times: before treatment (`BASE`), after one
 cycle of pembrolizumab (`PD1`) and after pembrolizumab plus radiotherapy (`RTPD1`). Patients are
 grouped by response: `R1` early responders, `R2` responders only after radiotherapy, `NR`
-non-responders. After processing: 149 libraries (CD45+ and CD45− sorts), 34 patients,
-619,693 cells.
+non-responders. 149 libraries (CD45+ and CD45− sorts) from 34 patients; after quality control,
+148 libraries and 619,693 cells.
 
 ## The pipeline
 

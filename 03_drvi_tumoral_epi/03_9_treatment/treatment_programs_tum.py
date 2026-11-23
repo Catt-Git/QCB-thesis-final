@@ -3,7 +3,8 @@
 
 The directions named by 03_8 are summarised per biopsy (patient x timepoint, >= --min-cells
 malignant cells) and compared within the patient across the three timepoints. Nothing is
-retrained. Readouts: each oriented, z-scored direction; one composite per program; and,
+retrained. Readouts: each direction on its own side (opposite side clipped to 0), z-scored;
+one composite per program; and,
 for the a priori programs, 03_6's raw gene-level score. The biopsy mean is tested (the
 fraction above 1 sd is written beside it), Wilcoxon signed-rank on the per-patient deltas.
 
@@ -20,7 +21,6 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import sys
 
 import matplotlib
 matplotlib.use("Agg")
@@ -285,6 +285,7 @@ def fig_delta_heatmap(res: pd.DataFrame, kind: str, row_labels: dict, name: str,
 
     im = ax.imshow(M.to_numpy(float), cmap=T.diverging_cmap(), vmin=-lim, vmax=lim,
                    aspect="auto")
+    ax.grid(False)
     used = set()
     for i in range(M.shape[0]):
         for j in range(M.shape[1]):

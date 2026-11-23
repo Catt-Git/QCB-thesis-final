@@ -3,7 +3,9 @@
 One joint DRVI run, not one per timepoint: the model corrects the patient (batch_key='cohort'),
 so the treatment effect stays in one shared coordinate system. The unit is the biopsy
 (cohort x treatment), paired within the patient: 42,000 cells would be pseudoreplication.
-The programs are the bars of 03_8's programs_named, not re-chosen here.
+The programs are the bars of 03_8's naming (program_dimensions, one name per direction),
+not re-chosen here. Each direction is read on its own side (cells on the opposite side set
+to 0), as in 4.7 and the SMI: DR k+ and DR k- are not mirror images of one coordinate.
 """
 
 from __future__ import annotations
@@ -22,6 +24,9 @@ import signature_common as C          # noqa: E402
 import sig_collections as SC          # noqa: E402
 
 STEP = "03_9_treatment"
+
+# The naming of 03_8 (dr_naming_tum.py): 31 directions, 22 programs.
+PROGRAM_TABLE = "program_dimensions"
 
 # Outputs belong to the run, not to a collection, like 03_8's barplot.
 CONSENSUS = SimpleNamespace(name="consensus",
@@ -90,9 +95,9 @@ def load_embedding():
 def read_programs() -> pd.DataFrame:
     """The bars of programs_named: one row per program, its directions as a list."""
     try:
-        prog = C.read_table("program_dimensions", CONSENSUS)
+        prog = C.read_table(PROGRAM_TABLE, CONSENSUS)
     except FileNotFoundError:
-        sys.exit(f"missing {C.table_path('program_dimensions', CONSENSUS)}: "
+        sys.exit(f"missing {C.table_path(PROGRAM_TABLE, CONSENSUS)}: "
                  f"run 03_8_convergence/dr_naming_tum.py first")
     prog = prog.copy()
     prog["directions"] = [[d.strip() for d in str(s).split(",") if d.strip()]
@@ -101,7 +106,7 @@ def read_programs() -> pd.DataFrame:
                            for s in prog["collections"]]
     print(f"[read] {len(prog)} programs on "
           f"{len({d for ds in prog['directions'] for d in ds})} directions "
-          f"({C.table_path('program_dimensions', CONSENSUS).parent.name}/)")
+          f"({C.table_path(PROGRAM_TABLE, CONSENSUS).name})")
     return prog
 
 
@@ -114,23 +119,25 @@ def direction_parts(direction: str) -> tuple[str, float]:
 
 
 def oriented_directions(L: pd.DataFrame, directions) -> pd.DataFrame:
-    """Cells x directions: the coordinate times the sign of the direction, z-scored over cells.
+    """Cells x directions: the direction's own side, clipped at 0, z-scored over cells.
 
-    Oriented so higher means more of the program; z-scored so paired deltas share one unit.
+    DR k+ keeps max(x, 0) and DR k- keeps max(-x, 0), as the SMI does: a cell on the opposite
+    side reads 0, so a readout moves only with the cells on its own side. Higher means more of
+    the program; z-scored over all malignant cells so paired deltas share one unit (sd).
     """
     out = {}
     for d in directions:
         dim, sign = direction_parts(d)
         if dim not in L.columns:
             sys.exit(f"{d}: no dimension titled {dim!r} in the embedding")
-        v = sign * L[dim].to_numpy(float)
+        v = np.clip(sign * L[dim].to_numpy(float), 0.0, None)
         sd = v.std()
         out[d] = (v - v.mean()) / (sd if sd > 0 else 1.0)
     return pd.DataFrame(out, index=L.index)
 
 
 def program_composites(Z: pd.DataFrame, prog: pd.DataFrame) -> pd.DataFrame:
-    """Cells x programs: the mean of the program's oriented, z-scored directions (one readout each)."""
+    """Cells x programs: the mean of the program's clipped, z-scored directions (one readout each)."""
     return pd.DataFrame({p: Z[r["directions"]].mean(axis=1) for p, r in prog.iterrows()},
                         index=Z.index)
 

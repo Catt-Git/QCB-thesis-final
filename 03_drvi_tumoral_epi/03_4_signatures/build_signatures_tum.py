@@ -185,6 +185,7 @@ def jaccard_tables_and_figure(coll, mapped: dict[str, list[str]], order: list[st
     sns.heatmap(labelled, cmap="rocket_r", vmin=0, vmax=float(np.nanmax(off.values)),
                 annot=annot, fmt=".2f", annot_kws={"size": 7}, square=True,
                 cbar_kws={"label": "Jaccard index", "shrink": 0.7}, ax=ax)
+    ax.grid(False)
     # One separator per axis boundary, with the axis name centred over its block.
     edges = coll.block_edges(order)
     blocks = list(zip([0] + edges, edges + [len(order)]))
@@ -222,7 +223,7 @@ def plot_coverage(coll, coverage: pd.DataFrame, order: list[str], n_all: int) ->
     ax.set_xticks(range(len(cov)))
     ax.set_xticklabels(cov.index, rotation=45, ha="right", fontsize=8)
     ax.set_ylabel("fraction of symbols mapped")
-    ax.set_ylim(0, 1.18)   # headroom for the legend
+    ax.set_ylim(0, 1.1)    # headroom for the counts above the bars
     handles = [plt.Rectangle((0, 0), 1, 1, color=axis_colors[a]) for a in coll.axes
                if a in set(cov["axis"])]
     labels = [a for a in coll.axes if a in set(cov["axis"])]
@@ -230,8 +231,10 @@ def plot_coverage(coll, coverage: pd.DataFrame, order: list[str], n_all: int) ->
     # Legend below the plot when there are many axes.
     leg_handles = handles + [ax.get_lines()[0]]
     leg_labels = labels + [f"floor ({C.MIN_MAPPED_FRACTION:.0%})"]
+    # Outside the axes, so it never covers a bar or its count.
     if len(leg_labels) <= 6:
-        ax.legend(leg_handles, leg_labels, fontsize=8)
+        ax.legend(leg_handles, leg_labels, fontsize=8, loc="upper left",
+                  bbox_to_anchor=(1.01, 1.0), frameon=False)
     else:
         ax.legend(leg_handles, leg_labels, fontsize=8, loc="upper center",
                   bbox_to_anchor=(0.5, -0.42), ncol=min(8, len(leg_labels)), frameon=False)

@@ -65,8 +65,7 @@ PHASE_DIR = os.path.dirname(SCRIPT_DIR)  # 03_drvi_tumoral_epi/
 FIG_DIR = os.environ.get("FIG_DIR", os.path.join(PHASE_DIR, "figures", "03_2_reduce_data"))
 os.makedirs(FIG_DIR, exist_ok=True)
 sc.settings.figdir = FIG_DIR
-sc.settings.set_figure_params(dpi=300, facecolor="white")
-
+sc.settings.set_figure_params(dpi=300, dpi_save=300, frameon=False, facecolor="white")  
 
 def hvg_stats(adata) -> pd.DataFrame:
     """Per-gene statistics of scib's hvg_batch: scanpy's cell_ranger selection per cohort."""
@@ -158,7 +157,7 @@ print(f"colouring the label panels by {label_for_plots!r} "
       f"({adata.obs[label_for_plots].nunique()} levels)", flush=True)
 
 sc.pl.pca_variance_ratio(adata, n_pcs=50, log=True, save=f"{suffix}_elbow.png")
-sc.pl.pca(adata, color=label_for_plots, save=f"{suffix}_{label_for_plots}.png")
+sc.pl.pca(adata, color=label_for_plots, frameon=True, save=f"{suffix}_{label_for_plots}.png")
 sc.pl.umap(adata, color=label_for_plots, save=f"{suffix}_{label_for_plots}.png")
 sc.pl.umap(adata, color=C.BATCH_KEY, save=f"{suffix}_{C.BATCH_KEY}.png")
 if "phase" in adata.obs:

@@ -9,7 +9,6 @@ without the `MT-` genes. Run id **`drvi_tum_64_nomt`**.
   drvi-py 0.2.7 (`DRVI_ENV`, default `benchmark-py-r`), CPU only.
 - `$DATA_DIR/03_tum/shiao_tum_hvg_2k_nomt.h5ad` and `shiao_tum.h5ad` from 03_2, both required:
   the first is the training input, the second becomes the downstream object.
-- Network for the enrichment section of the notebook (Enrichr, g:Profiler, OmniPath).
 
 ## Quick start
 
@@ -24,7 +23,7 @@ cd 03_drvi_tumoral_epi/03_3_drvi_run
 export DATA_DIR=<data root>
 python3 run_drvi_tum.py # train, embed, figures
 python3 run_drvi_tum.py --overwrite # retrain and rewrite everything
-# optional afterwards: drvi_tum_64.ipynb for SMI and enrichment (OVERWRITE = False reads the model from disk)
+# optional afterwards: drvi_tum_64.ipynb for SMI (OVERWRITE = False reads the model from disk)
 
 # on the cluster
 mkdir -p logs && sbatch --export=ALL,DATA_DIR=$DATA_DIR submit_drvi_tum.slurm
@@ -39,8 +38,8 @@ have to come back (03_4 on, 03_5 and 03_6).
 
 | File | What it does | Where |
 |---|---|---|
-| `drvi_tum_64.ipynb` | Trains (or reloads), embeds, clusters (Leiden), writes the embedding and the downstream object, draws every figure, screens the dimensions with SMI and names them by their genes (Enrichr, g:Profiler, decoupler) | local (notebook) |
-| `run_drvi_tum.py` | The same training, embedding and figures without a kernel (no SMI or enrichment) | local / cluster |
+| `drvi_tum_64.ipynb` | Trains (or reloads), embeds, clusters (Leiden), writes the embedding and the downstream object, draws every figure, screens the dimensions with SMI, measures patient mixing (kNN) and the variance explained by each grouping | local (notebook) |
+| `run_drvi_tum.py` | The same training, embedding and figures without a kernel (no SMI) | local / cluster |
 | `submit_drvi_tum.slurm` | SLURM job for the runner: CPU, partition `long`, 16 CPUs, 32G | cluster |
 
 ## Key parameters
@@ -94,7 +93,11 @@ dominant dimension would mean DRVI spent its capacity on CNV burden rather than 
     └── shiao_tum_drvi_tum_64_nomt.h5ad        # shiao_tum.h5ad + obsm['X_drvi'] + Leiden columns, for 03_5 and 03_6
 
 Figures go to `../figures/03_3_drvi_tum_64_nomt/`, tables to `../tables/03_3_drvi_tum_64_nomt/`.
-The enrichment section writes `factor_processes_drvi_tum_64_nomt_top<N>.csv`: per dimension
-direction, its SMI match, the top hit of each tool and its top genes.
+Two tables measure what the heatmaps show by eye. `knn_same_patient_drvi_tum_64_nomt.csv` is the
+share of each cell's 15 nearest neighbours from the same patient, per patient, in the
+unintegrated PCA and in the live DRVI dimensions (95.7% and 64.9% over all cells, 9.7% if fully
+mixed). `dim_variance_by_group_drvi_tum_64_nomt.csv` is the share of each live dimension's
+variance explained by patient, timepoint, response and phase (eta squared): at most 13% for
+the patient (DR 1), 7% for the timepoint, 6% for the response, 58% for the phase (DR 2).
 
 The cell cycle will enrich somewhere: a real axis, and also the confound 03_6 measures.

@@ -3,7 +3,7 @@
 
 Each dimension-direction's top genes (OOD_combined scores of the DRVI decoder) are tested by
 ORA against the collection: the discovery route, which can name dimensions nobody asked
-about, but says nothing about cells. The generic naming (GO, TFs) is 03_3's factor_processes. Offline hypergeometric
+about, but says nothing about cells. Offline hypergeometric
 tests against the 2,000-HVG training set as background, BH once across all pairs of one
 collection, vanished directions pruned, rows in Route A's order.
 
@@ -197,6 +197,7 @@ def main():
     sns.heatmap(signed[fig_cols], cmap="vlag", center=0, vmin=-vmax, vmax=vmax,
                 cbar_kws={"label": "signed -log10 FDR  (+ = positive direction)", "shrink": 0.4},
                 ax=ax)
+    ax.grid(False)
     for pos in coll.block_edges(fig_cols):
         ax.axvline(pos, color="k", lw=1.5)
     ax.set_title(f"Factor-first, {coll.short_title}: DRVI dimensions x gene sets", fontsize=10)

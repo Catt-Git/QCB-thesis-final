@@ -41,7 +41,7 @@ MAX_CONCURRENT="${PLOT_MAX_CONCURRENT:-5}"
 MEM_STD="${PLOT_MEM:-96G}"
 MEM_KNN="${PLOT_MEM_KNN:-300G}"
 
-# node02 kills jobs at launch (2026-07-30); clear PLOT_EXCLUDE once fixed.
+# node02 killed jobs at launch on the cluster used here; set PLOT_EXCLUDE= to use it.
 EXCLUDE_NODES="${PLOT_EXCLUDE-node02}"
 
 [ -f "$GRID" ] || { echo "grid not found: $GRID" >&2; exit 1; }

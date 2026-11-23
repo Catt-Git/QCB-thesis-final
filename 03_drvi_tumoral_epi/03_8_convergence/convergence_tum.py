@@ -15,6 +15,7 @@ Usage:
     python convergence_tum.py --collection emt    # the same procedure on the EMT lists
     python convergence_tum.py --collection gavish # names the dimensions, no target axis
     python convergence_tum.py --collection gavish --all-metaprograms  # all 41, not just TNBC
+    python convergence_tum.py --n-top-genes 300   # read a 03_7 run with another list depth
 """
 
 from __future__ import annotations
@@ -66,6 +67,8 @@ CYCLE_FLAG = 0.30
 def parse_args():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     SC.add_argument(p)
+    p.add_argument("--n-top-genes", type=int, default=N_TOP_GENES,
+                   help=f"list depth of the 03_7 ORA to read (default {N_TOP_GENES})")
     return p.parse_args()
 
 
@@ -82,7 +85,7 @@ def main():
     signed = C.read_table("dim_geneset_signed_significance", coll)
     # Route B per direction from 03_7's full ORA: the signed matrix keeps only the stronger
     # side of a dimension x signature pair, so the other side would read as nothing.
-    ora = pd.read_csv(C.enrichment_tsv(coll, N_TOP_GENES), sep="\t")
+    ora = pd.read_csv(C.enrichment_tsv(coll, args.n_top_genes), sep="\t")
     ora = ora[ora["collection"] == "lab"]
     b_side = (-np.log10(ora["fdr_bh_global"].clip(lower=1e-300))).groupby(
         [ora["dimension"], ora["Term"]]).max()
@@ -284,11 +287,13 @@ def main():
                              sharey=True)
     sns.heatmap(rho.loc[dims, sigs_ord].astype(float), cmap="vlag", center=0, vmin=-0.6, vmax=0.6,
                 cbar_kws={"label": "Spearman rho", "shrink": 0.4}, ax=axes[0])
+    axes[0].grid(False)
     axes[0].set_title("Route A, cell-first", fontsize=10)
     vmax = float(np.nanpercentile(signed.loc[dims, sigs_ord].abs().values, 99)) or 1.0
     sns.heatmap(signed.loc[dims, sigs_ord].astype(float), cmap="vlag", center=0,
                 vmin=-vmax, vmax=vmax,
                 cbar_kws={"label": "signed -log10 FDR", "shrink": 0.4}, ax=axes[1])
+    axes[1].grid(False)
     axes[1].set_title("Route B, factor-first", fontsize=10)
     edges = coll.block_edges(sigs_ord)
     for a in axes:
@@ -317,8 +322,8 @@ def main():
     for lbl, r in conv[conv["verdict"] == CONVERGENT].iterrows():
         ax.annotate(lbl, (r["A_rho"], r["B_neglog10_fdr"]), fontsize=6,
                     xytext=(3, 3), textcoords="offset points")
-    ax.set_xlabel(f"Route A: strongest signature association on this side (Spearman rho)")
-    ax.set_ylabel(f"Route B: strongest enrichment on this side (-log10 global FDR)")
+    ax.set_xlabel("Route A: strongest signature association on this side (Spearman rho)")
+    ax.set_ylabel("Route B: strongest enrichment on this side (-log10 global FDR)")
     ax.set_title(f"Convergence, {coll.short_title}: Route A vs Route B", fontsize=10)
     ax.legend(fontsize=7, loc="upper left", frameon=False)
     sns.despine(ax=ax)

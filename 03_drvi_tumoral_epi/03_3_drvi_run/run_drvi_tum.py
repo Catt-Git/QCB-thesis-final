@@ -393,7 +393,7 @@ def main():
     if not full_h5ad.exists():
         sys.exit(f"missing {full_h5ad}: run 03_2_subsetting/subsetting_all.sh first")
 
-    sc.settings.set_figure_params(dpi=300, facecolor="white")
+    sc.settings.set_figure_params(dpi=300, dpi_save=300, frameon=False, facecolor="white")  
     sc.settings.figdir = fig_dir
 
     adata = sc.read_h5ad(input_h5ad)

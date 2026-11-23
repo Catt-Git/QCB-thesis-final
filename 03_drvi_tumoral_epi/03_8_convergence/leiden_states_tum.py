@@ -67,13 +67,13 @@ STATE_DR_AUROC = 0.80       # a direction counts as ENRICHED in a cluster from h
 
 STATE_DR_TOP = 3            # directions per cluster carried into the summary
 
-# Curated reading of each cluster at Leiden 1.5, from the --states-de / --states-dr outputs of
-# 2026-10-27 (draft, to be checked by eye): the one factor that best explains it. Patient shares
+# Curated reading of each cluster at Leiden 1.5, read by hand from the --states-de / --states-dr
+# outputs (descriptive): the one factor that best explains it. Patient shares
 # as in FACTOR_STYLE; object median 1,408 genes per cell. Re-read if the partition changes.
 #   factor: program | single_patient | few_patients | depth | contamination | low_quality | none
 CLUSTER_READING = {
     "0": ("single_patient", "interferon / MHC (HLA-B, LY6E, HLA-DRA)"),
-    "1": ("depth", "depth axis DR 1+, fibroblast ambient (SPARC, DCN, COL1A2), 653 genes"),
+    "1": ("depth", "DR 1+ (follows depth), fibroblast ambient (SPARC, DCN, COL1A2), 653 genes"),
     "2": ("none", "ribosomal-rich, low genes (RPL18A, RPS12), 566 genes; DR 3+"),
     "3": ("few_patients", "CD24, PCSK1N, NUPR1; DR 21+ senescence"),
     "4": ("few_patients", "secretory (WFDC2, SLPI, DSC2)"),
@@ -82,7 +82,7 @@ CLUSTER_READING = {
     "7": ("single_patient", "MHC-I / II (HLA-A/B/C, CD74, HLA-DRA)"),
     "8": ("low_quality", "nuclear lncRNA (MALAT1, NEAT1, KCNQ1OT1), 745 genes; DR 6-"),
     "9": ("program", "luminal secretory, MP23 SECRETED 2 (MUCL1, AZGP1, APOD), DR 17-"),
-    "10": ("single_patient", "VIM, S100B, IGFBP5; depth axis DR 4+"),
+    "10": ("single_patient", "VIM, S100B, IGFBP5; DR 4+ (follows depth)"),
     "11": ("single_patient", "baseline sample; VIM, BMP7, S100B, 4,408 genes"),
     "12": ("low_quality", "immediate-early / dissociation stress (ZFP36, FOS, IER2)"),
     "13": ("none", "housekeeping / ribosomal (FTH1, EEF1A1), 719 genes"),
@@ -90,7 +90,7 @@ CLUSTER_READING = {
     "15": ("single_patient", "RT+PD1 sample; CRIP2, SMIM22, LYPD3, WFDC2"),
     "16": ("contamination", "ambient haemoglobin (HBB, HBA1, HBA2), 419 genes; DR 33+"),
     "17": ("low_quality", "nuclear lncRNA + stress (NEAT1, MALAT1, PPP1R15A, FOSB)"),
-    "18": ("contamination", "myeloid (C1QA-C, APOE, TYROBP) on depth axis DR 4+"),
+    "18": ("contamination", "myeloid (C1QA-C, APOE, TYROBP) on DR 4+ (follows depth)"),
     "19": ("few_patients", "basal / epithelial (KRT5, DSP, SPINT2), 3,677 genes"),
     "20": ("none", "ribosomal + luminal (RPS4X, XBP1, TFF3, AZGP1); DR 30-"),
     "21": ("few_patients", "LIM_STEM / EMT_1 axis (DR 20-, DR 11+); CSRP2, IER3"),
@@ -403,11 +403,9 @@ def _auroc(values: np.ndarray, inside: np.ndarray) -> float:
 def direction_interpretation(drvi_run: str, live: list[str]) -> pd.DataFrame:
     """One row per live direction: what the phase already says about it, nothing recomputed.
 
-    Name (03_8), depth axis, Route B hits, 03_3's GO term, top decoder genes;
-    `interpretation` is the first that exists.
+    Name (03_8), Route B hits, top decoder genes; `interpretation` is the first that exists.
     """
     run = drvi_run
-    naming = pd.read_csv(C.table_path("dr_naming", "consensus", run), comment="#", index_col=0)
     progs = pd.read_csv(C.table_path("program_dimensions", "consensus", run), comment="#")
     named = {}
     for r in progs.itertuples():
@@ -420,38 +418,23 @@ def direction_interpretation(drvi_run: str, live: list[str]) -> pd.DataFrame:
             route_b.setdefault(d, []).append((float(r["B_fdr"]),
                                               f"{r['B_best_signature']} (FDR {r['B_fdr']:.0e}, "
                                               f"A rho {r['A_rho']:.2f})"))
-    # 03_3's generic naming: the Enrichr GO term, else g:Profiler's.
-    fp = pd.read_csv(C.factor_processes_csv(), index_col="factor")
-    go_best = fp["enrichr_term"].fillna(fp["gprofiler_term"]).dropna()
     dec = pd.read_csv(C.top_genes_tsv(N_TOP_GENES), sep="\t", index_col=0)
 
     rows = []
     for d in live:
-        dim = d[:-1].strip()
-        cov = naming.loc[dim] if dim in naming.index else None
-        depth = cov is not None and abs(float(cov["rho_log_umi"])) >= 0.30
         nm = named.get(d, [])
         rb = [t for _, t in sorted(route_b.get(d, []))]     # strongest Route B hit first
-        go = go_best.get(d, "")
         genes = ", ".join(dec[d].head(10)) if d in dec.columns else ""
         if nm:
             interp = "named: " + ", ".join(nm)
-        elif depth:
-            interp = f"depth axis (dimension rho log UMI {float(cov['rho_log_umi']):+.2f})"
         elif rb:
             interp = "Route B only: " + rb[0].split(" (")[0]
-        elif go:
-            interp = "GO only: " + go
         else:
             interp = "unnamed - read the genes"
         rows.append({
             "direction": d, "interpretation": interp,
             "named_programs": "; ".join(nm), "route_b_hits": "; ".join(rb),
-            "go_term_03_3": go, "top10_decoder_genes": genes,
-            "dim_rho_log_umi": float(cov["rho_log_umi"]) if cov is not None else np.nan,
-            "dim_rho_S": float(cov["rho_S_score"]) if cov is not None else np.nan,
-            "dim_rho_G2M": float(cov["rho_G2M_score"]) if cov is not None else np.nan,
-            "dim_rho_pct_mt": float(cov["rho_pct_mt"]) if cov is not None else np.nan,
+            "top10_decoder_genes": genes,
         })
     return pd.DataFrame(rows).set_index("direction")
 
@@ -669,6 +652,7 @@ def fig_cluster_factors(summ: pd.DataFrame, long: pd.DataFrame, key: str, drvi_r
     ax.spines["bottom"].set_color("0.7")
     ax.tick_params(axis="y", length=0)
     ax.grid(axis="x", color="0.9", lw=0.6)
+    ax.grid(axis="y", visible=False)
     ax.set_axisbelow(True)
     handles = [plt.Rectangle((0, 0), 1, 1, color=FACTOR_STYLE[f][0]) for f in order
                if f in set(df["factor"])]
@@ -738,7 +722,7 @@ def parse_args():
     p.add_argument("--states-dr", action="store_true",
                    help="every cluster of --smi-resolution: which live DR directions are "
                         "enriched in it (AUROC, cluster vs rest, and within patient), what each "
-                        "direction is (name, Route B hits, 03_3 GO term, confounders, top genes), "
+                        "direction is (name, Route B hits, top genes), "
                         "and a one-row summary per cluster. Reads the --states-de DE table")
     p.add_argument("--n-top-genes", type=int, default=N_TOP_GENES,
                    help=f"genes per decoder list for the marker overlap (default {N_TOP_GENES}, "

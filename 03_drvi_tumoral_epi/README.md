@@ -48,7 +48,7 @@ cd ../03_7_factor_first && bash factor_first_all.sh
 cd ../03_8_convergence && bash convergence_all.sh
 cd ../03_8b_argmax && bash argmax_all.sh  # optional
 
-cd ../03_9_treatment && python3 treatment_programs_tum.py
+cd ../03_9_treatment && python3 treatment_programs_tum.py && python3 treatment_extra_tum.py
 ```
 
 From 03_4 to 03_8 each step has its own driver, run in this order (03_7 reads 03_6's row order,
@@ -63,6 +63,7 @@ runs in its own env (cytotrace2-py pins numpy<2); `cell_first_all.sh` also runs 
 | # | Folder | Script | What it does |
 |---|--------|--------|--------------|
 | 1 | `03_1_infercnv` | `infercnv_all.sh`, `call_malignant.ipynb`, `recelltypist_nonmalignant.py` | inferCNV per patient, the malignant call, CellTypist on the other cells |
+| 1 | `03_1_infercnv` | `plot_malignant_per_patient.py` | the per-patient call figure (`malignant_per_patient.png`) |
 | 2 | `03_2_subsetting` | `subset_and_qc.ipynb`, `subsetting_all.sh` | the malignant object: QC, scran, cell cycle, HVGs without `MT-` genes |
 | 3 | `03_3_drvi_run` | `run_drvi_tum.py` or `drvi_tum_64.ipynb` | DRVI, 64 latent dimensions |
 | 4 | `03_4_signatures` | `signatures_all.sh` (`build_signatures_tum.py`, `emt_vs_gavish_tum.py`) | the lists of each collection → `.gmt`, coverage, Jaccard |
@@ -72,9 +73,13 @@ runs in its own env (cytotrace2-py pins numpy<2); `cell_first_all.sh` also runs 
 | 8 | `03_8_convergence` | `convergence_all.sh` (`convergence_tum.py`) | Route C: where A and B agree, per collection |
 | 8 | `03_8_convergence` | `route_a_null_tum.py` | the null the ρ bar is calibrated on |
 | 8 | `03_8_convergence` | `leiden_smi_tum.py`, `leiden_states_tum.py` | the DRVI-Leiden clusters: which DR direction owns each (SMI), what they contain (DE, DR enrichment) |
-| 8 | `03_8_convergence` | `dr_naming_tum.py`, `dr_umap_tum.py` | which dimensions get a name (with the SMI clusters overlaid), and where |
+| 8 | `03_8_convergence` | `dr_naming_tum.py`, `dr_umap_tum.py` | which directions get a name, each on its own (with the SMI clusters overlaid), and where |
+| 8 | `03_8_convergence` | `state_programs_tum.py` | the 7 SMI clusters against the named programs, one profile row per cluster |
+| 8 | `03_8_convergence` | `top_n_sensitivity.sh` (`top_n_sensitivity_tum.py`) | internal check: the naming at top 250 / 300 / 500 decoder genes |
 | 8b | `03_8b_argmax` | `argmax_all.sh` (`argmax_states_tum.py`) | optional: the max(DR) groups, each cell to its top direction, with 03_8's DE and DR enrichment |
-| 9 | `03_9_treatment` | `treatment_programs_tum.py` (`treatment_common.py`) | the named programs across the timepoints, paired within the patient |
+| 9 | `03_9_treatment` | `treatment_programs_tum.py` (`treatment_common.py`) | the named programs across the timepoints, each direction read on its own side, paired within the patient |
+| 9 | `03_9_treatment` | `frac_high_summary_tum.py` | the share of cells above 1 sd per program and contrast, descriptive |
+| 9 | `03_9_treatment` | `treatment_extra_tum.py` | exploratory: malignant abundance, cell cycle phase, global sign-flip test, programs-only family; thesis Figures 18, 19, S8 |
 
 `utils/signature_common.py` (paths, cutoffs, figure and table writers) and
 `utils/sig_collections.py` (the three collections) are shared by 03_4 - 03_9.
@@ -147,12 +152,12 @@ convergent by family), led by `DR 7- = MP5_STRESS` (ρ 0.814, FDR 6e-40),
 | 03_6 Route A | \|ρ\| ≥ 0.30 on 16 directions on `scie`, 1 on `emt`, 34 on `gavish_tnbc`; the `scie` target (2,704 cells) is mostly cycling |
 | 03_7 Route B | directions with a significant set: 53 on `scie`, 3 on `emt` (mesenchymal only), 88 on `gavish_tnbc` |
 | 03_8 convergence | `convergent` rows of 98: 13 on `scie`, 0 on `emt`, 27 on `gavish_tnbc`. No `scie` or `emt` target axis passes both criteria: no stem-like immune-evasive axis, no hybrid E/M axis |
-| 03_8 naming | 22 programs named, 38 bars on 30 directions of 28 dimensions; `DR 1+` (`MP12_EMT_1`) is named too but its dimension is a depth axis |
+| 03_8 naming | 31 directions on 29 dimensions named, 22 programs, 40 bars (`DR 1+` carries `LIM_STEM` and `MP12_EMT_1`) |
 | 03_8 clusters | 7 directions own a Leiden cluster (SMI ≥ 0.7, one to one), none of them named |
-| 03_9 | 20 patients, 49 biopsies. A priori: G2/M and G1/S cycle down after RT (`RTPD1_vs_PD1`, 8 of 10 patients, FDR 0.029; only G2/M confirmed at gene level); IFN-γ, MHC-II, type-I IFN and senescence move the expected way, not significant. Exploratory: no test at FDR < 0.05 |
+| 03_9 | 20 patients, 49 biopsies, 6 a priori and 153 exploratory tests. A priori: G2/M and G1/S cycle down after RT (`RTPD1_vs_PD1`, 9 and 10 of 10 patients, FDR 0.041 and 0.012; only G2/M confirmed at gene level); IFN-γ, MHC-II, type-I IFN and senescence move the expected way, not significant. Exploratory: no test at FDR < 0.05. Malignant share of CD45− cells down after RT (FDR ≤ 0.001); S or G2/M share down after RT (FDR 0.044) |
 
-The `CLUSTER_READING` of 03_8 and the `ARGMAX_PLAIN_READING` of 03_8b are drafts (2026-10-27)
-still to be checked by eye.
+The `CLUSTER_READING` of 03_8 and the `ARGMAX_PLAIN_READING` of 03_8b are read by hand from
+the outputs and are descriptive: they only label the cluster summary tables and figures.
 
 ## Checkpoints
 

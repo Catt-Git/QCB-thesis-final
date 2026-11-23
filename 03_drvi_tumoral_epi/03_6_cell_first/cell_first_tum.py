@@ -104,13 +104,10 @@ def jaccard(a: pd.Series, b: pd.Series) -> float:
     return inter / union if union else np.nan
 
 
-# Share of the definitions a cell needs for the one-panel plane (4 of 6 for scie); stricter
-# than the 03_6 consensus, which takes ceil(n/2).
-MEAN_PLANE_VOTE_FRACTION = 2 / 3
-
-
 def plane_mean_figure(z: pd.DataFrame, qdf: pd.DataFrame, planes, cut, coll, idx) -> None:
-    """One panel: the x readouts of the voting planes averaged, red = called by most definitions.
+    """One panel: the x readouts of the voting planes averaged, red = the consensus target.
+
+    Red uses the consensus rule (3 of 6 for scie), so the plane shows the cells the tables count.
 
     Only when every voting plane shares its y readout and rules (scie: stemness high x the
     immune readout low); otherwise the mean of the x axes is not one axis.
@@ -120,8 +117,8 @@ def plane_mean_figure(z: pd.DataFrame, qdf: pd.DataFrame, planes, cut, coll, idx
         return
     y_name, y_rule, x_rule = planes[0].y, planes[0].y_rule, planes[0].x_rule
     n = len(planes)
-    k = int(np.ceil(MEAN_PLANE_VOTE_FRACTION * n))
-    called = qdf[[pl.label for pl in planes]].sum(axis=1) >= k
+    votes, called = C.consensus_vote(qdf[[pl.label for pl in planes]])
+    k = int(votes[called].min())
     # Mean of the within-stratum z-scores, not re-standardised: 0 is still the stratum mean.
     zx = z[[f"z_{pl.x}" for pl in planes]].mean(axis=1)
     zy = z[f"z_{y_name}"]
@@ -141,6 +138,7 @@ def plane_mean_figure(z: pd.DataFrame, qdf: pd.DataFrame, planes, cut, coll, idx
     ax.set_title(f"{int(called.sum()):,} cells called by at least {k} of {n} definitions",
                  fontsize=9)
     ax.tick_params(labelsize=7)
+    ax.grid(False)
     sns.despine(ax=ax)
     fig.text(0.01, 0.005, f"dashed: q{q[y_rule]:.2f} of {y_name}; dotted: q{q[x_rule]:.2f} of "
              f"the mean, a reference (red is the vote, not this cut). Readouts: "
@@ -203,12 +201,10 @@ def main():
 
     # CytoTRACE2
     # Only scie declares it (a stemness readout).
-    ct2_col = None
     if "CytoTRACE2" in coll.extra_readouts and C.CYTOTRACE_CSV.exists():
         ct2 = pd.read_csv(C.CYTOTRACE_CSV, index_col=0).reindex(adata.obs_names)
         if "CytoTRACE2_Score" in ct2:
             raw["CytoTRACE2"] = ct2["CytoTRACE2_Score"].values
-            ct2_col = "CytoTRACE2"
             print(f"\n[read] {C.CYTOTRACE_CSV}: CytoTRACE2_Score joined as an "
                   "extra stemness readout, independent of the signature lists")
     elif "CytoTRACE2" in coll.extra_readouts:
@@ -462,7 +458,7 @@ def main():
     # A dimension with no spread gives NaN: set to 0, no association.
     rho = rho.fillna(0.0)
     C.write_table(rho.round(4), "dim_signature_spearman", coll)
-    print(f"\nstrongest |rho| per readout:")
+    print("\nstrongest |rho| per readout:")
     for r in readouts:
         print(f"  {r:24s} {rho[r].abs().idxmax():>8s}  rho = {rho.loc[rho[r].abs().idxmax(), r]:+.3f}")
 
@@ -528,6 +524,7 @@ def main():
             a.set_title(f"{pl.label}\n{int(called.sum()):,} cells{note}", fontsize=9)
             a.set_xlabel(f"z {pl.x} ({pl.x_rule}) (within {' x '.join(GROUPBY)})", fontsize=8)
             a.tick_params(labelsize=7)
+            a.grid(False)
             sns.despine(ax=a)
         for a in axes.ravel()[len(planes):]:
             a.axis("off")
@@ -543,6 +540,7 @@ def main():
             sns.heatmap(stab.astype(float), cmap="rocket_r", vmin=0, vmax=1, annot=True, fmt=".2f",
                         annot_kws={"size": 7}, square=True,
                         cbar_kws={"label": "Jaccard of the called cell set", "shrink": 0.7}, ax=ax)
+            ax.grid(False)
             ax.set_title(f"Cell-first, {coll.short_title}: target stability", fontsize=10)
             plt.setp(ax.get_xticklabels(), rotation=45, ha="right", fontsize=8)
             plt.setp(ax.get_yticklabels(), rotation=0, fontsize=8)
@@ -558,6 +556,7 @@ def main():
                 cbar_kws={"label": "Spearman rho (dimension vs within-stratum z-score)\n"
                                    "sign = direction: rho > 0 is DR n+, rho < 0 is DR n-",
                           "shrink": 0.4}, ax=ax)
+    ax.grid(False)
     ax.set_title(f"Cell-first, {coll.short_title}: DRVI dimensions x signatures", fontsize=10)
     for pos in coll.block_edges(col_order):
         ax.axvline(pos, color="k", lw=1.5)

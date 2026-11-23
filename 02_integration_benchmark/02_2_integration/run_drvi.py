@@ -32,15 +32,15 @@ import traceback
 from pathlib import Path
 
 import matplotlib
-matplotlib.use("Agg")  # headless: figures are written to disk, never shown
-import matplotlib.pyplot as plt  # noqa: E402
+matplotlib.use("Agg") 
+import matplotlib.pyplot as plt  
 
 import anndata as ad  # noqa: E402
 import numpy as np  # noqa: E402
 import scanpy as sc  # noqa: E402
 import scvi  # noqa: E402
 import drvi  # noqa: E402
-from drvi.model import DRVI  # noqa: E402
+from drvi.model import DRVI 
 
 BATCH_KEY = "cohort"       # the batch to correct, as everywhere else in the benchmark
 LABEL_KEY = "cell_type"
@@ -233,7 +233,7 @@ def main():
     if not input_h5ad.exists():
         sys.exit(f"missing {input_h5ad}: run 02_1_prepare first")
 
-    sc.settings.set_figure_params(dpi=300, facecolor="white")
+    sc.settings.set_figure_params(dpi=300, dpi_save=300, frameon=False, facecolor="white")  
     sc.settings.figdir = fig_dir
 
     adata = sc.read_h5ad(input_h5ad)

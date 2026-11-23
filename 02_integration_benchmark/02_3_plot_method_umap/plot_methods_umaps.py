@@ -71,7 +71,7 @@ def parse_args():
     p.add_argument("-b", "--batch-key", default="cohort")
     p.add_argument("-l", "--label-key", default="cell_type")
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--dpi", type=int, default=150)
+    p.add_argument("--dpi", type=int, default=300)
     p.add_argument("--recompute-umap", action="store_true",
                    help="ignore the cached integrated layout and lay it out again")
     p.add_argument("--no-cache-umap", action="store_true",
@@ -168,7 +168,6 @@ def draw(ax, adata, key, cmap, seed, point_size, title, legend):
                linewidths=0, rasterized=True)
     ax.set_title(title, fontsize=11)
     ax.set_xticks([]); ax.set_yticks([])
-    ax.set_xlabel("UMAP1", fontsize=8); ax.set_ylabel("UMAP2", fontsize=8)
     for spine in ax.spines.values():
         spine.set_visible(False)
     if legend:
