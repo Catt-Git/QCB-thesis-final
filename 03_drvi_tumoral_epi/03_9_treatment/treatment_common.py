@@ -56,8 +56,10 @@ MIN_CELLS_PER_SAMPLE = 20
 # Fewer pairs: not tested (with 5 pairs the smallest two-sided Wilcoxon p is 0.0625).
 MIN_PAIRS = 6
 
-# Categorical slots 1-3 of the reference palette, fixed per response group.
-RESPONSE_COLORS = {"NR": "#2a78d6", "R1": "#eb6834", "R2": "#1baf7a"}
+# Response groups: slate, raspberry and teal. Blue / green / orange belong to the timepoints
+# (BASE, PD1, RTPD1), and red / blue, the malignant green, the old light blue / pink / coral
+# and the purple / ochre / brown of the convergence scatter are taken as well.
+RESPONSE_COLORS = {"NR": "#5f6b7a", "R1": "#c4457a", "R2": "#2b9c9c"}
 
 # Diverging blue <-> red with a grey midpoint, for paired deltas.
 DIVERGING = ("#184f95", "#6da7ec", "#f0efec", "#e98584", "#b02a29")

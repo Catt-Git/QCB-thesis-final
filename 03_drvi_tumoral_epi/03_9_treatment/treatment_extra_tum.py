@@ -339,7 +339,7 @@ def thesis_figures() -> None:
     ax.set_ylabel("malignant share of CD45- cells", fontsize=8.5)
     thesis_legend(fig, ab, y=1.06)
     fig.tight_layout()
-    save_thesis(fig, "thesis_fig18_malignant_share")
+    save_thesis(fig, "malignant_share_per_biopsy")
 
     # Cell cycle phases, three panels (not a thesis figure)
     ph = pd.read_csv(TAB_OUT / f"phase_per_biopsy_{SUFFIX}.csv", comment="#")
@@ -351,26 +351,40 @@ def thesis_figures() -> None:
         letter(ax, s, lab)
     thesis_legend(fig, ph, y=1.09)
     fig.tight_layout(w_pad=2.5)
-    save_thesis(fig, "cell_cycle_phase_not_in_thesis")
+    save_thesis(fig, "cell_cycle_phase_share_per_biopsy")
 
     # Figure 19: the six a priori programs, FDR only
     pb = pd.read_csv(TAB_IN / f"treatment_pseudobulk_{SUFFIX}.csv", comment="#")
     pb = pb[(pb["kind"] == "program") & (pb["n_cells"] >= T.MIN_CELLS_PER_SAMPLE)]
     tests = pd.read_csv(TAB_IN / f"treatment_paired_tests_{SUFFIX}.csv", comment="#")
-    fig, axes = plt.subplots(2, 3, figsize=(10.5, 6.6))
-    for ax, h, s in zip(axes.flat, T.HYPOTHESES.itertuples(), "ABCDEF"):
+    def program_axis(ax, h) -> None:
         d = pb[pb["readout"] == h.program]
         thesis_axis(ax, d, "mean", zero_line=True)
         r = tests[(tests["readout"] == h.program) & (tests["contrast"] == h.contrast)].iloc[0]
         arrow = "↑" if h.expected_sign > 0 else "↓"
-        letter(ax, s, LABELS[h.program], y=1.17)
-        ax.text(-0.02, 1.06, f"{h.contrast.replace('_vs_', ' vs ')}: expected {arrow}, "
+        # program name and hypothesis centred over the panel, no panel letter
+        ax.text(0.5, 1.17, LABELS[h.program], transform=ax.transAxes, fontsize=8.5,
+                va="top", ha="center", color="0.15")
+        ax.text(0.5, 1.06, f"{h.contrast.replace('_vs_', ' vs ')}: expected {arrow}, "
                 f"FDR = {r['fdr']:.2g}", transform=ax.transAxes, fontsize=7.5, va="top",
-                color="0.35")
+                ha="center", color="0.35")
         ax.set_ylabel("biopsy mean (sd)", fontsize=8.5)
+
+    # all six together, without panel letters (the letters are added in the thesis)
+    fig, axes = plt.subplots(2, 3, figsize=(10.5, 6.6))
+    for ax, h in zip(axes.flat, T.HYPOTHESES.itertuples()):
+        program_axis(ax, h)
     thesis_legend(fig, pb, y=1.05)
     fig.tight_layout(h_pad=3.6, w_pad=2.5)
-    save_thesis(fig, "thesis_fig19_a_priori_programs")
+    save_thesis(fig, "a_priori_programs_per_biopsy")
+
+    # one figure per program, same panel size and legend
+    for h in T.HYPOTHESES.itertuples():
+        fig, ax = plt.subplots(figsize=(3.8, 3.4))
+        program_axis(ax, h)
+        thesis_legend(fig, pb, y=1.12)
+        fig.tight_layout()
+        save_thesis(fig, f"a_priori_program_per_biopsy_{h.program}")
 
 
 ROW_LABELS = {"MP23_SECRETED_2": "MP23 secreted II", "HALLMARK_IFNG": "IFN-\u03b3 response",
@@ -426,7 +440,7 @@ def thesis_paired_heatmap() -> None:
     cb.set_label("median paired change (sd)", fontsize=8)
     cb.ax.tick_params(labelsize=7)
     cb.outline.set_visible(False)
-    save_thesis(fig, "thesis_figS8_paired_change_programs")
+    save_thesis(fig, "paired_change_named_programs")
 
 
 if __name__ == "__main__":

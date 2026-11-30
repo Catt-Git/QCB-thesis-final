@@ -438,7 +438,7 @@ def plot_dr_names(named: pd.DataFrame, embed, dims: list[int], smi: pd.DataFrame
             return "cluster", cl.strip()[1:-1]
         return "unnamed", ""
 
-    fig, ax = plt.subplots(figsize=(11.5, 0.24 * len(dims) + 1.9))
+    fig, ax = plt.subplots(figsize=(8.6, 0.27 * len(dims) + 2.2))  # narrow tiles, larger text
     counts = {k: 0 for k in colour}
     for i, d in enumerate(dims):
         y = len(dims) - 1 - i
@@ -453,14 +453,14 @@ def plot_dr_names(named: pd.DataFrame, embed, dims: list[int], smi: pd.DataFrame
             bold = kind in ("named", "cluster")
             x_txt = j + 0.02
             if kind == "cluster":
-                ax.plot(j + 0.025, y, marker="^", ms=5.5, color="0.10", ls="none")
-                x_txt = j + 0.045
-            ax.text(x_txt, y, txt, va="center", ha="left", fontsize=7.4 if bold else 6.3,
+                ax.plot(j + 0.03, y, marker="^", ms=7, color="0.10", ls="none")
+                x_txt = j + 0.06
+            ax.text(x_txt, y, txt, va="center", ha="left", fontsize=8.8 if bold else 8,
                     color=ink, fontweight="bold" if bold else "normal")
     ax.set_xlim(0, 1.97)
     ax.set_ylim(-0.7, len(dims) - 0.3)
-    ax.set_yticks(range(len(dims)), [f"DR {d}" for d in dims][::-1], fontsize=7)
-    ax.set_xticks([0.485, 1.485], ["+ side", "- side"], fontsize=9)
+    ax.set_yticks(range(len(dims)), [f"DR {d}" for d in dims][::-1], fontsize=9.5)
+    ax.set_xticks([0.485, 1.485], ["+ side", "- side"], fontsize=11)
     ax.xaxis.tick_top()
     for s_ in ("top", "right", "left", "bottom"):
         ax.spines[s_].set_visible(False)
@@ -476,13 +476,13 @@ def plot_dr_names(named: pd.DataFrame, embed, dims: list[int], smi: pd.DataFrame
     handles.append(plt.Rectangle((0, 0), 1, 1, color=colour["unnamed"]))
     texts.append("no name")
     ax.legend(handles, texts, loc="upper center", bbox_to_anchor=(0.5, -0.01),
-              ncol=len(handles), fontsize=7.5, frameon=False)
+              ncol=2, fontsize=9.5, frameon=False)
     # Title and subtitle in figure coordinates: the side labels sit on top of the axes.
-    fig.text(0.01, 0.995, "Convergence: the name of each DR", fontsize=12, va="top")
+    fig.text(0.01, 0.995, "Convergence: the name of each DR", fontsize=13, va="top")
     sub = (f"{counts['named']} of {n_live} live directions named")
     if smi is not None:
         sub += f", {counts['cluster']} more tied to a cluster only"
-    fig.text(0.01, 0.975, sub, fontsize=8.5, color="0.35", va="top")
+    fig.text(0.01, 0.975, sub, fontsize=10, color="0.35", va="top")
     fig.tight_layout(rect=(0, 0, 1, 0.96))
     C.savefig("dr_names", STEP, CONSENSUS, fig=fig)
     plt.close(fig)

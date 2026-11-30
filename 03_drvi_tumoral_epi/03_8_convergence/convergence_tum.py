@@ -307,11 +307,13 @@ def main():
     plt.close(fig)
 
     # A strength vs B strength, one point per dimension-direction
-    palette = {CONVERGENT: "#C44E52",
-               BOTH_DIFFERENT: "#8172B3",
-               FACTOR_ONLY: "#4C72B0",
-               CELL_ONLY: "#DD8452",
-               NEITHER: "0.8"}
+    # No red / blue, no malignant green (03_1) and no treatment colors (03_9): purples,
+    # ochre and brown, so the verdicts do not read as either of those figures.
+    palette = {CONVERGENT: "#4B2A7B",
+               BOTH_DIFFERENT: "#C99A2E",
+               FACTOR_ONLY: "#B9A8D6",
+               CELL_ONLY: "#7A4E2D",
+               NEITHER: "0.82"}
     fig, ax = plt.subplots(figsize=(8, 6.5))
     for v, grp in conv.groupby("verdict"):
         ax.scatter(grp["A_rho"], grp["B_neglog10_fdr"], s=34, lw=0.4, edgecolor="w",

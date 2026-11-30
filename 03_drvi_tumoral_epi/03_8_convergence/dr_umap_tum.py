@@ -205,14 +205,14 @@ def draw_pair(row, umap, L, scores, conv, rho_mat, args) -> None:
     score_label = ("within-cohort z" if args.score == "z" else "score_genes") \
         + f", {program.replace('_', ' ')}   (<= 0 grey)"
     panel(axes[0], umap, y, "score", score_label)
-    axes[0].set_title(f"cells: {program.replace('_', ' ')}",
-                      fontsize=10, loc="left", color="0.2")
+    # Program and axis as centred titles over their UMAP.
+    axes[0].set_title(program.replace('_', ' '), fontsize=14, loc="center", color="0.1", pad=8)
 
     side = "+" if sign > 0 else "-"
     axis_label = (f"DRVI coordinate on {dim}   "
                   f"({'<= 0' if sign > 0 else '>= 0'} grey)")
     panel(axes[1], umap, x, side, axis_label, tick_sign=sign)
-    axes[1].set_title(f"axis: {direction}", fontsize=10, loc="left", color="0.2")
+    axes[1].set_title(direction, fontsize=14, loc="center", color="0.1", pad=8)
 
     flags = str(c["confounder_flags"])
     bits = [f"Route A rho {rho_plotted:+.3f} on this signature",

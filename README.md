@@ -61,7 +61,7 @@ retraining DRVI.
 ## Contact
 
 For questions, or to get the already processed datasets instead of downloading and processing
-everything again, write to Alberto Catalano, alberto.catalano02@outlook.it.
+everything again, write to Alberto Catalano, albertocatalano04@gmail.com.
 
 ## Acknowledgements
 

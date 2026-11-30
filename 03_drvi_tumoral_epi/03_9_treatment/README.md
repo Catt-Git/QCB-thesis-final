@@ -85,9 +85,9 @@ contrast is paired within the patient.
   outlined; `*` FDR < 0.05, `°` p < 0.05 before FDR (a lead)
 - `frac_high_paired_programs`: the same layout for the fraction above 1 sd (descriptive)
 - `treatment_extra_tum.py`: `abundance_trajectories`, `phase_trajectories`,
-  `cell_cycle_phase_not_in_thesis`, and the thesis figures `thesis_fig18_malignant_share`
-  (Figure 18), `thesis_fig19_a_priori_programs` (Figure 19), `thesis_figS8_paired_change_programs`
-  (Figure S8)
+  `cell_cycle_phase_share_per_biopsy` (not in the thesis), `malignant_share_per_biopsy`
+  (Figure 17), `a_priori_programs_per_biopsy` (Figure 18; one file per program in
+  `a_priori_program_per_biopsy_<PROGRAM>`), `paired_change_named_programs` (Figure S8)
 
 ## On `drvi_tum_64_nomt`
 

@@ -236,8 +236,12 @@ def plot_coverage(coll, coverage: pd.DataFrame, order: list[str], n_all: int) ->
         ax.legend(leg_handles, leg_labels, fontsize=8, loc="upper left",
                   bbox_to_anchor=(1.01, 1.0), frameon=False)
     else:
+        # Just below the rotated list names, however long they are.
+        fig.canvas.draw()
+        names_bottom = ax.xaxis.get_tightbbox(fig.canvas.get_renderer()).y0
+        y = ax.transAxes.inverted().transform((0, names_bottom))[1] - 0.01
         ax.legend(leg_handles, leg_labels, fontsize=8, loc="upper center",
-                  bbox_to_anchor=(0.5, -0.42), ncol=min(8, len(leg_labels)), frameon=False)
+                  bbox_to_anchor=(0.5, y), ncol=min(8, len(leg_labels)), frameon=False)
     sns.despine(ax=ax)
     C.savefig("signature_coverage", "03_4_signatures", coll, fig)
     plt.close(fig)
